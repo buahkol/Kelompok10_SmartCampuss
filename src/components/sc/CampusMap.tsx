@@ -26,6 +26,8 @@ type Props = {
   onMapPress?: () => void;
   onHeading?: (derajat: number) => void;
   interactive?: boolean;
+  /** Putar & miringkan peta; default mengikuti `interactive`. */
+  rotatable?: boolean;
   showUser?: boolean;
   center: LngLat;
   zoom: number;
@@ -33,7 +35,7 @@ type Props = {
 };
 
 export function CampusMap({
-  ref, pois, selectedId = null, onSelect, onMapPress, onHeading, interactive = true, showUser = false, center, zoom, style,
+  ref, pois, selectedId = null, onSelect, onMapPress, onHeading, interactive = true, rotatable = interactive, showUser = false, center, zoom, style,
 }: Props) {
   const cameraRef = useRef<Mapbox.Camera>(null);
   const zoomRef = useRef(zoom);
@@ -80,8 +82,8 @@ export function CampusMap({
       compassEnabled={false}
       scrollEnabled={interactive}
       zoomEnabled={interactive}
-      rotateEnabled={interactive}
-      pitchEnabled={interactive}
+      rotateEnabled={rotatable}
+      pitchEnabled={rotatable}
       onPress={onMapPress}
       onCameraChanged={(s) => {
         zoomRef.current = s.properties.zoom;

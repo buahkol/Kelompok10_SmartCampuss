@@ -30,6 +30,8 @@ export default function Jelajahi() {
   const [dari, setDari] = useState<Asal>(null);
   const [ke, setKe] = useState<POI | null>(null);
   const [pilih, setPilih] = useState<"dari" | "ke" | null>(null);
+  // Matikan gulir halaman selama jari di atas peta, supaya geser/cubit peta tidak direbut ScrollView
+  const [gulir, setGulir] = useState(true);
 
   // Tanpa izin lokasi tidak ada "terdekat": tampilkan tiga gedung pertama tanpa jarak
   const terdekat = izinDiberikan
@@ -69,6 +71,7 @@ export default function Jelajahi() {
   return (
     <View style={styles.screen}>
       <ScrollView
+        scrollEnabled={gulir}
         contentContainerStyle={{ paddingBottom: NAV_HEIGHT + insets.bottom + 24 }}
         showsVerticalScrollIndicator={false}
       >
@@ -107,11 +110,16 @@ export default function Jelajahi() {
         </LinearGradient>
 
         <View style={styles.content}>
-          <View style={[styles.mapCard, shadow.card]}>
+          <View
+            style={[styles.mapCard, shadow.card]}
+            onTouchStart={() => setGulir(false)}
+            onTouchEnd={() => setGulir(true)}
+            onTouchCancel={() => setGulir(true)}
+          >
             <CampusMap
               ref={peta}
               pois={POIS}
-              interactive={false}
+              rotatable={false}
               showUser={live}
               center={PUSAT}
               zoom={15.2}
@@ -119,7 +127,7 @@ export default function Jelajahi() {
               onMapPress={() => bukaPeta()}
             />
             <View style={styles.zoom}>
-              <ZoomControl onIn={() => bukaPeta()} onOut={() => peta.current?.zoomBy(-1)} />
+              <ZoomControl onIn={() => peta.current?.zoomBy(1)} onOut={() => peta.current?.zoomBy(-1)} />
             </View>
             <View style={styles.hint}>
               <Text style={styles.hintText}>Perbesar peta untuk memilih gedung</Text>
